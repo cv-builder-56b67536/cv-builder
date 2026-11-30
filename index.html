@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CV Builder | منشئ السيرة الذاتية</title>
+<style>
+:root{--ui:#1f4e79;--bg:#f3f5f8;--card:#fff;--line:#d9dee6;--txt:#1b2430;--mut:#5d6b7c}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+header.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;border-bottom:1px solid var(--line);padding:10px 16px;position:sticky;top:0;z-index:5}
+header.top h1{font-size:17px;margin:0;margin-inline-end:auto;color:var(--ui)}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer}
+.btn:hover{background:#eef2f7}
+.btn.pri{background:var(--ui);color:#fff;border-color:var(--ui)}
+.btn.pri:hover{background:#173b5c}
+.btn.sm{padding:3px 9px;font-size:12px}
+.btn.del{color:#b3261e}
+#saved{color:var(--mut);font-size:12px}
+.app{display:grid;grid-template-columns:minmax(340px,440px) 1fr;gap:16px;padding:16px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.panel h2{font-size:14px;margin:14px 0 8px;color:var(--ui);border-bottom:1px solid var(--line);padding-bottom:4px}
+.panel h2:first-child{margin-top:0}
+label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}
+input[type=text],input[type=email],input[type=tel],select,textarea{width:100%;border:1px solid var(--line);border-radius:7px;padding:7px 9px;background:#fff}
+textarea{min-height:70px;resize:vertical}
+input[type=color]{width:100%;height:36px;border:1px solid var(--line);border-radius:7px;padding:2px;background:#fff}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.entry{border:1px solid var(--line);border-radius:9px;padding:8px;margin:8px 0;background:#fafbfd}
+.entry .bar{display:flex;gap:4px;justify-content:flex-end;margin-bottom:2px}
+.swatches{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.sw{width:24px;height:24px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.tpls{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.tpl{border:2px solid var(--line);border-radius:8px;padding:6px 2px;text-align:center;cursor:pointer;background:#fff;font-size:12px}
+.tpl.on{border-color:var(--ui);background:#eaf1f8;font-weight:600}
+.hint{font-size:12px;color:var(--mut);margin:6px 0}
+.tabs{display:none}
+#previewWrap{position:sticky;top:64px;overflow:hidden;background:#dfe4ea;border-radius:12px;padding:12px}
+#scaler{transform-origin:top left;width:794px}
+html[dir=rtl] #scaler{transform-origin:top right}
+.cvlist{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.cvlist select{width:auto;min-width:140px}
+/* CV */
+.cv{background:#fff;color:#111;width:210mm;min-height:297mm;padding:14mm;line-height:var(--lh,1.4);font-size:var(--fs,10.5pt);font-family:var(--ff);box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.cv h1,.cv h2,.cv h3,.cv p,.cv ul{margin:0;padding:0}
+.cv ul{padding-inline-start:1.2em;margin-top:2px}
+.cv li{margin:1px 0}
+.cv .name{font-size:2em;font-weight:700;line-height:1.15}
+.cv .ttl{font-size:1.15em;margin-top:2px}
+.cv .contact{margin-top:6px;font-size:.95em}
+.cv h2{font-size:1.1em;text-transform:uppercase;letter-spacing:.04em;margin:calc(var(--gap,12px)) 0 5px;font-weight:700}
+.cv .item{margin-bottom:calc(var(--gap,12px)*.6);break-inside:avoid}
+.cv .ih{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.cv .ih .d{font-weight:400;white-space:nowrap}
+.cv .sub{font-style:italic}
+.cv .pl{white-space:pre-wrap}
+.t-classic .hdr{text-align:center;border-bottom:2px solid var(--accent);padding-bottom:8px}
+.t-classic h2{color:var(--accent);border-bottom:1px solid var(--accent);padding-bottom:2px}
+.t-classic .name{color:#111}
+.t-modern .name{color:var(--accent)}
+.t-modern .hdr{border-inline-start:6px solid var(--accent);padding-inline-start:12px}
+.t-modern h2{color:var(--accent)}
+.t-compact{--gap:7px}
+.t-compact .name{font-size:1.7em;color:var(--accent)}
+.t-compact h2{color:#111;border-bottom:1px solid #999;font-size:1em}
+.t-compact .hdr{border-bottom:1px solid #999;padding-bottom:5px}
+.t-minimal .name{font-weight:300;letter-spacing:.03em;font-size:2.2em}
+.t-minimal h2{font-weight:600;color:var(--accent);letter-spacing:.12em;font-size:.95em}
+.t-minimal .ttl{color:#555}
+.t-bold .hdr{background:var(--accent);color:#fff;margin:-14mm -14mm 0;padding:12mm 14mm 8mm}
+.t-bold h2{background:#eef0f3;border-inline-start:5px solid var(--accent);padding:2px 8px;color:#111}
+@media print{
+ @page{size:A4;margin:14mm}
+ html,body{background:#fff}
+ header.top,.app>.edit,.tabs,.noprint{display:none!important}
+ .app{display:block;padding:0}
+ #previewWrap{display:block!important;position:static;padding:0;background:none;border-radius:0;overflow:visible}
+ #scaler{transform:none!important;width:auto!important;height:auto!important}
+ .cv{box-shadow:none;width:auto;min-height:0;padding:0}
+ .t-bold .hdr{margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .t-bold h2{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .t-bold .hdr{margin:0 0 0}
+}
+@media (max-width:900px){
+ .app{grid-template-columns:1fr;padding:8px}
+ .tabs{display:flex;gap:6px;padding:8px 8px 0}
+ .tabs button{flex:1}
+ .tabs .on{background:var(--ui);color:#fff}
+ body[data-tab=edit] #previewWrap{display:none}
+ body[data-tab=prev] .edit{display:none}
+ #previewWrap{position:static}
+}
+</style>
+</head>
+<body data-tab="edit">
+<header class="top">
+ <h1 id="appTitle"></h1>
+ <span id="saved"></span>
+ <button class="btn" id="btnUi"></button>
+ <button class="btn" id="btnExport"></button>
+ <button class="btn" id="btnImport"></button>
+ <button class="btn pri" id="btnPdf"></button>
+ <input type="file" id="fileIn" accept=".json,application/json" hidden>
+</header>
+<div class="tabs"><button class="btn on" id="tabEdit"></button><button class="btn" id="tabPrev"></button></div>
+<div class="app">
+ <div class="panel edit" id="editor"></div>
+ <div id="previewWrap"><div id="scaler"><div class="cv" id="cv"></div></div></div>
+</div>
+<script>
+"use strict";
+var KEY="cvb.v1";
+var UI={
+ en:{app:"CV Builder",ui:"العربية",exp:"Export data",imp:"Import data",pdf:"Download PDF",edit:"Edit",prev:"Preview",
+  cvs:"My CVs",newcv:"New CV",dup:"Duplicate",del:"Delete",delc:"Delete this CV? Tap again to confirm.",
+  look:"Look",tpl:"Template",color:"Accent color",font:"Font",size:"Text size",space:"Spacing",cvlang:"CV language",
+  s:"Small",m:"Medium",l:"Large",c:"Compact",n:"Normal",r:"Relaxed",
+  personal:"Personal details",name:"Full name",title:"Job title",email:"Email",phone:"Phone",loc:"Location",links:"Links (one per line)",
+  summary:"Summary",experience:"Experience",education:"Education",skills:"Skills (comma separated)",languages:"Languages (comma separated)",certs:"Certifications (one per line)",
+  role:"Job title",company:"Company",degree:"Degree / program",school:"School",start:"Start",end:"End",desc:"Details (one bullet per line)",
+  add:"Add",up:"Up",down:"Down",rm:"Remove",saved:"Saved on this device",err:"Could not save (browser storage blocked)",
+  pdfhint:"In the print window choose \"Save as PDF\". The PDF has real selectable text, so ATS can read it.",
+  atsnote:"All templates are single column, plain text headings, no images or tables, for ATS.",
+  badfile:"This file is not a valid CV data file.",untitled:"Untitled CV",copy:"copy"},
+ ar:{app:"منشئ السيرة الذاتية",ui:"English",exp:"تصدير البيانات",imp:"استيراد البيانات",pdf:"تحميل PDF",edit:"تعديل",prev:"معاينة",
+  cvs:"سيرتي الذاتية",newcv:"سيرة جديدة",dup:"نسخ",del:"حذف",delc:"حذف هذه السيرة؟ اضغط مرة أخرى للتأكيد.",
+  look:"الشكل",tpl:"القالب",color:"لون التمييز",font:"الخط",size:"حجم النص",space:"التباعد",cvlang:"لغة السيرة",
+  s:"صغير",m:"متوسط",l:"كبير",c:"مضغوط",n:"عادي",r:"مريح",
+  personal:"البيانات الشخصية",name:"الاسم الكامل",title:"المسمى الوظيفي",email:"البريد الإلكتروني",phone:"الهاتف",loc:"المدينة / الدولة",links:"الروابط (رابط في كل سطر)",
+  summary:"النبذة",experience:"الخبرات",education:"التعليم",skills:"المهارات (مفصولة بفاصلة)",languages:"اللغات (مفصولة بفاصلة)",certs:"الشهادات (شهادة في كل سطر)",
+  role:"المسمى الوظيفي",company:"الشركة",degree:"الدرجة / التخصص",school:"الجامعة / المدرسة",start:"البداية",end:"النهاية",desc:"التفاصيل (نقطة في كل سطر)",
+  add:"إضافة",up:"أعلى",down:"أسفل",rm:"حذف",saved:"تم الحفظ على هذا الجهاز",err:"تعذر الحفظ (تخزين المتصفح محجوب)",
+  pdfhint:"في نافذة الطباعة اختر \"حفظ كـ PDF\". ملف PDF فيه نص حقيقي يمكن لأنظمة ATS قراءته.",
+  atsnote:"كل القوالب بعمود واحد وعناوين نصية بدون صور أو جداول، لتناسب أنظمة ATS.",
+  badfile:"هذا الملف ليس ملف بيانات سيرة صالحاً.",untitled:"سيرة بدون عنوان",copy:"نسخة"}
+};
+var CVL={
+ en:{summary:"Summary",experience:"Experience",education:"Education",skills:"Skills",languages:"Languages",certs:"Certifications",present:"Present"},
+ ar:{summary:"النبذة",experience:"الخبرات",education:"التعليم",skills:"المهارات",languages:"اللغات",certs:"الشهادات",present:"حتى الآن"}
+};
+var TPLS=[["classic","Classic","كلاسيكي"],["modern","Modern","عصري"],["compact","Compact","مضغوط"],["minimal","Minimal","بسيط"],["bold","Bold","بارز"]];
+var FONTS=[["Arial","Arial, Helvetica, sans-serif"],["Tahoma","Tahoma, Geneva, sans-serif"],["Verdana","Verdana, Geneva, sans-serif"],["Calibri","Calibri, Carlito, \"Segoe UI\", sans-serif"],["Georgia","Georgia, \"Times New Roman\", serif"],["Times New Roman","\"Times New Roman\", Times, serif"]];
+var COLORS=["#1f4e79","#0b6e4f","#8a1c3a","#5b3a8c","#c25b00","#222222"];
+var SIZES=[["s",9.5],["m",10.5],["l",11.5]];
+var SPACES=[["c",1.25,8],["n",1.4,12],["r",1.55,16]];
+
+function blank(lang){return{id:"cv"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),lang:lang,template:"classic",color:"#1f4e79",font:0,size:"m",space:"n",
+ p:{name:"",title:"",email:"",phone:"",loc:"",links:""},summary:"",exp:[],edu:[],skills:"",langs:"",certs:""}}
+function sample(lang){var c=blank(lang);
+ if(lang==="ar"){c.p={name:"أحمد محمد",title:"مهندس برمجيات",email:"ahmed@example.com",phone:"+20 100 000 0000",loc:"الإسكندرية، مصر",links:"linkedin.com/in/ahmed"};
+  c.summary="مهندس برمجيات بخبرة 5 سنوات في تطوير تطبيقات الويب وقيادة الفرق الصغيرة.";
+  c.exp=[{role:"مهندس برمجيات أول",company:"شركة المثال",loc:"الإسكندرية",start:"2021",end:"",desc:"تطوير وصيانة خدمات الويب\nتقليل زمن التحميل بنسبة 40%"}];
+  c.edu=[{degree:"بكالوريوس هندسة الحاسبات",school:"جامعة الإسكندرية",loc:"",start:"2013",end:"2018",desc:""}];
+  c.skills="JavaScript, Python, SQL, Git";c.langs="العربية (لغة أم), الإنجليزية (جيد جداً)";c.certs="";
+ }else{c.p={name:"Ahmed Mohamed",title:"Software Engineer",email:"ahmed@example.com",phone:"+20 100 000 0000",loc:"Alexandria, Egypt",links:"linkedin.com/in/ahmed"};
+  c.summary="Software engineer with 5 years of experience building web applications and leading small teams.";
+  c.exp=[{role:"Senior Software Engineer",company:"Example Co.",loc:"Alexandria",start:"2021",end:"",desc:"Built and maintained web services\nCut page load time by 40%"}];
+  c.edu=[{degree:"BSc Computer Engineering",school:"Alexandria University",loc:"",start:"2013",end:"2018",desc:""}];
+  c.skills="JavaScript, Python, SQL, Git";c.langs="Arabic (native), English (fluent)";c.certs="";}
+ return c}
+
+var S={ui:(navigator.language||"").slice(0,2)==="en"?"en":"ar",cur:null,cvs:[]};
+var canSave=true;
+function load(){try{var j=JSON.parse(localStorage.getItem(KEY)||"null");if(j&&j.cvs&&j.cvs.length){S=j;return}}catch(e){canSave=false}
+ var c=sample(S.ui);S.cvs=[c];S.cur=c.id}
+var saveT;
+function save(){clearTimeout(saveT);saveT=setTimeout(function(){var el=document.getElementById("saved");
+ try{localStorage.setItem(KEY,JSON.stringify(S));el.textContent="✓ "+UI[S.ui].saved}catch(e){el.textContent=UI[S.ui].err}},250)}
+function cur(){for(var i=0;i<S.cvs.length;i++)if(S.cvs[i].id===S.cur)return S.cvs[i];return S.cvs[0]}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function lines(s){return String(s||"").split(/\n/).map(function(x){return x.trim()}).filter(Boolean)}
+function $(id){return document.getElementById(id)}
+
+/* preview */
+function dates(a,b,L){var s=(a||"").trim(),e=(b||"").trim();if(!s&&!e)return"";return esc(s)+(s?" - ":"")+esc(e||(s?L.present:""))}
+function renderCV(){var c=cur(),L=CVL[c.lang],el=$("cv");
+ var F=FONTS[c.font]||FONTS[0],sz=SIZES.filter(function(x){return x[0]===c.size})[0]||SIZES[1],sp=SPACES.filter(function(x){return x[0]===c.space})[0]||SPACES[1];
+ el.className="cv t-"+c.template;el.setAttribute("dir",c.lang==="ar"?"rtl":"ltr");el.setAttribute("lang",c.lang);
+ el.style.setProperty("--accent",c.color);el.style.setProperty("--ff",F[1]);el.style.setProperty("--fs",sz[1]+"pt");el.style.setProperty("--lh",sp[1]);el.style.setProperty("--gap",sp[2]+"px");
+ var p=c.p,h='<div class="hdr">';
+ if(p.name)h+='<h1 class="name">'+esc(p.name)+'</h1>';
+ if(p.title)h+='<p class="ttl">'+esc(p.title)+'</p>';
+ var ct=[p.email,p.phone,p.loc].concat(lines(p.links)).filter(Boolean);
+ if(ct.length)h+='<p class="contact">'+ct.map(function(x){return"<bdi>"+esc(x)+"</bdi>"}).join(" | ")+'</p>';
+ h+='</div>';
+ if(c.summary.trim())h+='<h2>'+L.summary+'</h2><p class="pl">'+esc(c.summary.trim())+'</p>';
+ function items(arr,t,main,sub){
+  if(!arr.length)return"";var o='<h2>'+t+'</h2>';
+  arr.forEach(function(x){if(!(x[main]||x[sub]||x.desc))return;
+   o+='<div class="item"><div class="ih"><span>'+esc(x[main])+'</span><span class="d">'+dates(x.start,x.end,L)+'</span></div>';
+   var s=[x[sub],x.loc].filter(Boolean).join(", ");if(s)o+='<div class="sub">'+esc(s)+'</div>';
+   var d=lines(x.desc);if(d.length)o+='<ul>'+d.map(function(l){return'<li>'+esc(l)+'</li>'}).join("")+'</ul>';o+='</div>'});
+  return o}
+ h+=items(c.exp,L.experience,"role","company");
+ h+=items(c.edu,L.education,"degree","school");
+ if(c.skills.trim())h+='<h2>'+L.skills+'</h2><p>'+esc(c.skills.trim())+'</p>';
+ if(c.langs.trim())h+='<h2>'+L.languages+'</h2><p>'+esc(c.langs.trim())+'</p>';
+ var ce=lines(c.certs);if(ce.length)h+='<h2>'+L.certs+'</h2><ul>'+ce.map(function(l){return'<li>'+esc(l)+'</li>'}).join("")+'</ul>';
+ el.innerHTML=h;fit()}
+function fit(){var w=$("previewWrap"),sc=$("scaler"),avail=w.clientWidth-24;if(!avail||avail<0)return;
+ var k=Math.min(1,avail/794);sc.style.transform="scale("+k+")";
+ sc.style.height=($("cv").offsetHeight*k)+"px"}
+window.addEventListener("resize",fit);
+
+/* editor */
+function inp(label,path,type,val){return'<label>'+label+'</label><input type="'+(type||"text")+'" data-k="'+path+'" value="'+esc(val)+'">'}
+function ta(label,path,val,rows){return'<label>'+label+'</label><textarea data-k="'+path+'"'+(rows?' style="min-height:'+rows+'px"':'')+'>'+esc(val)+'</textarea>'}
+function entry(kind,i,x,T,f2){var b='<div class="bar"><button class="btn sm" data-act="up" data-kind="'+kind+'" data-i="'+i+'">↑</button><button class="btn sm" data-act="down" data-kind="'+kind+'" data-i="'+i+'">↓</button><button class="btn sm del" data-act="rm" data-kind="'+kind+'" data-i="'+i+'">'+T.rm+'</button></div>';
+ var m=kind==="exp"?["role","company"]:["degree","school"];
+ return'<div class="entry">'+b+inp(T[m[0]],kind+"."+i+"."+m[0],"",x[m[0]])+inp(T[m[1]],kind+"."+i+"."+m[1],"",x[m[1]])+inp(T.loc,kind+"."+i+".loc","",x.loc)+
+ '<div class="row2"><div>'+inp(T.start,kind+"."+i+".start","",x.start)+'</div><div>'+inp(T.end,kind+"."+i+".end","",x.end)+'</div></div>'+ta(T.desc,kind+"."+i+".desc",x.desc)+'</div>'}
+function renderEditor(){var c=cur(),T=UI[S.ui],h="";
+ h+='<h2>'+T.cvs+'</h2><div class="cvlist"><select id="cvSel">'+S.cvs.map(function(x){return'<option value="'+x.id+'"'+(x.id===c.id?" selected":"")+'>'+esc(x.p.name||T.untitled)+'</option>'}).join("")+'</select>'+
+  '<button class="btn sm" data-act="newcv">'+T.newcv+'</button><button class="btn sm" data-act="dupcv">'+T.dup+'</button><button class="btn sm del" data-act="delcv" id="delcv">'+T.del+'</button></div>';
+ h+='<h2>'+T.look+'</h2><label>'+T.cvlang+'</label><select data-k="lang"><option value="en"'+(c.lang==="en"?" selected":"")+'>English</option><option value="ar"'+(c.lang==="ar"?" selected":"")+'>العربية</option></select>';
+ h+='<label>'+T.tpl+'</label><div class="tpls">'+TPLS.map(function(t){return'<button type="button" class="tpl'+(c.template===t[0]?" on":"")+'" data-act="tpl" data-v="'+t[0]+'">'+(S.ui==="ar"?t[2]:t[1])+'</button>'}).join("")+'</div>';
+ h+='<label>'+T.color+'</label><div class="swatches">'+COLORS.map(function(x){return'<button type="button" class="sw" style="background:'+x+'" data-act="color" data-v="'+x+'" aria-label="'+x+'"></button>'}).join("")+'</div><input type="color" data-k="color" value="'+c.color+'" style="margin-top:6px">';
+ h+='<label>'+T.font+'</label><select data-k="font">'+FONTS.map(function(f,i){return'<option value="'+i+'"'+(c.font==i?" selected":"")+'>'+f[0]+'</option>'}).join("")+'</select>';
+ h+='<div class="row2"><div><label>'+T.size+'</label><select data-k="size">'+SIZES.map(function(s){return'<option value="'+s[0]+'"'+(c.size===s[0]?" selected":"")+'>'+T[s[0]]+'</option>'}).join("")+'</select></div>'+
+  '<div><label>'+T.space+'</label><select data-k="space">'+SPACES.map(function(s){return'<option value="'+s[0]+'"'+(c.space===s[0]?" selected":"")+'>'+T[s[0]]+'</option>'}).join("")+'</select></div></div>';
+ h+='<p class="hint">'+T.atsnote+'</p>';
+ h+='<h2>'+T.personal+'</h2>'+inp(T.name,"p.name","",c.p.name)+inp(T.title,"p.title","",c.p.title)+'<div class="row2"><div>'+inp(T.email,"p.email","email",c.p.email)+'</div><div>'+inp(T.phone,"p.phone","tel",c.p.phone)+'</div></div>'+inp(T.loc,"p.loc","",c.p.loc)+ta(T.links,"p.links",c.p.links);
+ h+='<h2>'+T.summary+'</h2>'+ta("","summary",c.summary,90);
+ h+='<h2>'+T.experience+'</h2>'+c.exp.map(function(x,i){return entry("exp",i,x,T)}).join("")+'<button class="btn sm" data-act="add" data-kind="exp">+ '+T.add+'</button>';
+ h+='<h2>'+T.education+'</h2>'+c.edu.map(function(x,i){return entry("edu",i,x,T)}).join("")+'<button class="btn sm" data-act="add" data-kind="edu">+ '+T.add+'</button>';
+ h+='<h2>'+T.skills+'</h2>'+ta("","skills",c.skills)+'<h2>'+T.languages+'</h2>'+ta("","langs",c.langs,50)+'<h2>'+T.certs+'</h2>'+ta("","certs",c.certs);
+ h+='<p class="hint">'+T.pdfhint+'</p>';
+ $("editor").innerHTML=h}
+function applyUi(){var T=UI[S.ui];document.documentElement.lang=S.ui;document.documentElement.dir=S.ui==="ar"?"rtl":"ltr";
+ $("appTitle").textContent=T.app;$("btnUi").textContent=T.ui;$("btnExport").textContent=T.exp;$("btnImport").textContent=T.imp;$("btnPdf").textContent=T.pdf;
+ $("tabEdit").textContent=T.edit;$("tabPrev").textContent=T.prev;renderEditor();renderCV()}
+function setPath(path,val){var c=cur(),a=path.split("."),o=c;for(var i=0;i<a.length-1;i++)o=o[a[i]];o[a[a.length-1]]=val}
+document.addEventListener("input",function(e){var k=e.target.getAttribute&&e.target.getAttribute("data-k");if(!k)return;
+ var v=e.target.value;if(k==="font")v=+v;setPath(k,v);
+ if(k==="color"){}renderCV();save();
+ if(k==="p.name"){var o=document.querySelector("#cvSel option:checked");if(o)o.textContent=v||UI[S.ui].untitled}});
+document.addEventListener("change",function(e){if(e.target.getAttribute&&e.target.getAttribute("data-k")==="lang"){renderEditor()}
+ if(e.target.id==="cvSel"){S.cur=e.target.value;save();applyUi()}});
+document.addEventListener("click",function(e){var b=e.target.closest("[data-act]");if(!b)return;var a=b.dataset.act,c=cur(),T=UI[S.ui];
+ if(a==="tpl"){c.template=b.dataset.v;renderEditor();renderCV();save()}
+ else if(a==="color"){c.color=b.dataset.v;renderEditor();renderCV();save()}
+ else if(a==="add"){var k=b.dataset.kind;c[k].push(k==="exp"?{role:"",company:"",loc:"",start:"",end:"",desc:""}:{degree:"",school:"",loc:"",start:"",end:"",desc:""});renderEditor();renderCV();save()}
+ else if(a==="rm"||a==="up"||a==="down"){var arr=c[b.dataset.kind],i=+b.dataset.i;
+  if(a==="rm")arr.splice(i,1);else{var j=a==="up"?i-1:i+1;if(j<0||j>=arr.length)return;var t=arr[i];arr[i]=arr[j];arr[j]=t}
+  renderEditor();renderCV();save()}
+ else if(a==="newcv"){var n=blank(c.lang);S.cvs.push(n);S.cur=n.id;save();applyUi()}
+ else if(a==="dupcv"){var d=JSON.parse(JSON.stringify(c));d.id=blank().id;d.p.name=(d.p.name||T.untitled)+" ("+T.copy+")";S.cvs.push(d);S.cur=d.id;save();applyUi()}
+ else if(a==="delcv"){if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent=T.delc;return}
+  S.cvs=S.cvs.filter(function(x){return x.id!==c.id});if(!S.cvs.length)S.cvs.push(blank(S.ui));S.cur=S.cvs[0].id;save();applyUi()}});
+$("btnUi").onclick=function(){S.ui=S.ui==="ar"?"en":"ar";save();applyUi()};
+$("btnPdf").onclick=function(){var c=cur(),old=document.title;document.title=(c.p.name||"CV").replace(/[\\/:*?"<>|]/g,"")+" - CV";
+ document.body.dataset.tab="prev";fit();setTimeout(function(){window.print();document.title=old},50)};
+$("btnExport").onclick=function(){var blob=new Blob([JSON.stringify({app:"cvb",version:1,cvs:S.cvs},null,1)],{type:"application/json"});
+ var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="cv-data.json";document.body.appendChild(a);a.click();a.remove()};
+$("btnImport").onclick=function(){$("fileIn").click()};
+$("fileIn").onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){
+ try{var j=JSON.parse(r.result);if(!j||!Array.isArray(j.cvs)||!j.cvs.length||!j.cvs[0].p)throw 0;
+  j.cvs.forEach(function(x){var b=blank(x.lang||"en");for(var k in b)if(!(k in x))x[k]=b[k];x.id=blank().id;S.cvs.push(x)});S.cur=S.cvs[S.cvs.length-1].id;save();applyUi()}
+ catch(err){alert(UI[S.ui].badfile)}};r.readAsText(f);e.target.value=""};
+$("tabEdit").onclick=function(){document.body.dataset.tab="edit";$("tabEdit").className="btn on";$("tabPrev").className="btn"};
+$("tabPrev").onclick=function(){document.body.dataset.tab="prev";$("tabPrev").className="btn on";$("tabEdit").className="btn";fit()};
+window.addEventListener("beforeprint",function(){});
+load();applyUi();if(canSave)$("saved").textContent="";
+</script>
+</body>
+</html>
